@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>💌 Will You Be Mine?</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,700&family=Lato:wght@300;400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --pink-deep:   #e91e8c;
+      --pink-mid:    #f06292;
+      --pink-light:  #fce4ec;
+      --pink-pale:   #fff0f6;
+      --white:       #ffffff;
+      --text:        #7b2d52;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fff0f6 0%, #fce4ec 40%, #f8bbd0 100%);
+      font-family: 'Lato', sans-serif;
+      overflow-x: hidden;
+      overflow-y: auto;
+      position: relative;
+    }
+
+    /* ══ FALLING PETALS / FLOWERS CANVAS ══ */
+    #petalCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ══ CARD ══ */
+    .card-wrap {
+      position: relative;
+      z-index: 10;
+      background: rgba(255,255,255,.82);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid rgba(255,255,255,.9);
+      border-radius: 32px;
+      padding: 3rem 2.8rem 2.5rem;
+      max-width: 440px;
+      width: 92vw;
+      text-align: center;
+      box-shadow:
+        0 8px 40px rgba(233,30,140,.18),
+        0 2px 8px rgba(0,0,0,.06),
+        inset 0 0 0 1px rgba(255,255,255,.6);
+      animation: cardPop .8s cubic-bezier(.34,1.56,.64,1) both;
+    }
+    @keyframes cardPop {
+      from { opacity:0; transform: scale(.7) translateY(30px); }
+      to   { opacity:1; transform: scale(1) translateY(0); }
+    }
+
+    /* Decorative corner roses */
+    .corner { position: absolute; font-size: 2rem; opacity: .55; line-height:1; }
+    .corner.tl { top: -10px; left: -10px; transform: rotate(-20deg); }
+    .corner.tr { top: -10px; right: -10px; transform: rotate(20deg); }
+    .corner.bl { bottom: -10px; left: -10px; transform: rotate(20deg); }
+    .corner.br { bottom: -10px; right: -10px; transform: rotate(-20deg); }
+
+    /* Heart pulse */
+    .heart-icon {
+      font-size: 3.8rem;
+      display: inline-block;
+      animation: heartbeat 1.4s ease-in-out infinite;
+      filter: drop-shadow(0 4px 12px rgba(233,30,140,.4));
+      margin-bottom: .4rem;
+    }
+    @keyframes heartbeat {
+      0%,100% { transform: scale(1); }
+      14%      { transform: scale(1.22); }
+      28%      { transform: scale(1); }
+      42%      { transform: scale(1.14); }
+      56%      { transform: scale(1); }
+    }
+
+    .date-tag {
+      font-size: .75rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--pink-mid);
+      margin-bottom: .8rem;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(1.7rem, 6vw, 2.4rem);
+      color: var(--text);
+      line-height: 1.25;
+      margin-bottom: .9rem;
+    }
+    h1 span { color: var(--pink-deep); font-style: normal; }
+
+    .message {
+      font-size: .97rem;
+      color: #a0527a;
+      line-height: 1.8;
+      margin-bottom: 1.8rem;
+      font-weight: 300;
+    }
+    .message strong { font-weight: 700; color: var(--text); }
+
+    /* divider */
+    .divider {
+      width: 60px; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--pink-mid), transparent);
+      margin: 0 auto 1.6rem;
+      border-radius: 2px;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .btn-yes {
+      background: linear-gradient(135deg, #e91e8c, #f06292);
+      color: #fff;
+      border: none;
+      border-radius: 50px;
+      padding: .85rem 2.5rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      font-family: 'Lato', sans-serif;
+      letter-spacing: 1px;
+      cursor: pointer;
+      box-shadow: 0 6px 24px rgba(233,30,140,.4);
+      transition: transform .2s, box-shadow .2s;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn-yes::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: rgba(255,255,255,.15);
+      opacity: 0;
+      transition: opacity .2s;
+    }
+    .btn-yes:hover { transform: translateY(-3px) scale(1.04); box-shadow: 0 12px 32px rgba(233,30,140,.5); }
+    .btn-yes:hover::after { opacity: 1; }
+    .btn-yes:active { transform: scale(.97); }
+
+    /* Kapag sobrang dami nang hinabol na No, sakupin ng Yes
+       button yung loob ng white card (container) */
+    .btn-yes.yes-card-full {
+      position: absolute;
+      inset: 1.2rem 1.2rem 1.6rem 1.2rem;
+      width: auto;
+      height: auto;
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: clamp(1.4rem, 4.5vw, 2.4rem);
+      box-shadow: none;
+      z-index: 20;
+    }
+
+    .btn-no {
+      background: rgba(240,98,146,.08);
+      color: var(--pink-mid);
+      border: 1.5px solid var(--pink-mid);
+      border-radius: 50px;
+      padding: .82rem 2rem;
+      font-size: 1rem;
+      font-family: 'Lato', sans-serif;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      position: relative;
+      transition: all .15s;
+      user-select: none;
+    }
+
+    /* ══ YES SCREEN ══ */
+    #yesScreen {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: linear-gradient(135deg, #fff0f6, #fce4ec, #f8bbd0);
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 2rem;
+      animation: fadeIn .5s ease both;
+    }
+    @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+    .yes-hearts {
+      font-size: 5rem;
+      animation: heartbeat 1s ease infinite;
+      filter: drop-shadow(0 6px 20px rgba(233,30,140,.5));
+      margin-bottom: 1rem;
+    }
+
+    #yesScreen h2 {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: clamp(2rem, 7vw, 3.2rem);
+      color: var(--text);
+      margin-bottom: .8rem;
+    }
+    #yesScreen p {
+      color: #a0527a;
+      font-size: 1.05rem;
+      max-width: 360px;
+      line-height: 1.8;
+    }
+
+    /* confetti burst */
+    .confetti-piece {
+      position: fixed;
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      pointer-events: none;
+      animation: confettiFall 3s ease-out forwards;
+    }
+    @keyframes confettiFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity:1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity:0; }
+    }
+
+    /* tooltip on no hover */
+    .btn-no-wrap { position: relative; display: inline-block; }
+    .no-tip {
+      position: absolute;
+      bottom: calc(100% + 8px);
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--text);
+      color: #fff;
+      font-size: .75rem;
+      border-radius: 8px;
+      padding: .3rem .7rem;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s;
+    }
+    .btn-no-wrap:hover .no-tip { opacity: 1; }
+
+    /* Small screens: stack buttons nicely and add breathing room */
+    @media (max-width: 480px) {
+      body {
+        padding: 1.8rem 1rem;
+      }
+      .card-wrap {
+        padding: 2.2rem 1.6rem 2rem;
+        width: 100%;
+      }
+      .btn-row {
+        flex-direction: column;
+      }
+      .btn-yes,
+      .btn-no {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="petalCanvas"></canvas>
+
+<!-- ══ MAIN CARD ══ -->
+<div class="card-wrap">
+  <span class="corner tl">🌸</span>
+  <span class="corner tr">🌹</span>
+  <span class="corner bl">🌷</span>
+  <span class="corner br">🌸</span>
+
+  <div class="heart-icon">💖</div>
+  <p class="date-tag">February 14 · Valentine's Day</p>
+  <h1>Will you be my <span>Valentine?</span> 🌹</h1>
+  <div class="divider"></div>
+  <p class="message">
+    Every moment with you feels like a fairytale. 🌷<br/>
+    You make my heart bloom in ways I never thought possible.<br/><br/>
+    <strong>So… will you be mine?</strong>
+  </p>
+
+  <div class="btn-row">
+    <button class="btn-yes" onclick="sayYes()">
+      💕 Yes, of course!
+    </button>
+    <div class="btn-no-wrap">
+      <span class="no-tip">Nope, not an option 😄</span>
+      <button class="btn-no" id="noBtn">
+        No...
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ YES SCREEN ══ -->
+<div id="yesScreen">
+  <div class="yes-hearts">💗</div>
+  <h2>Yay! She said Yes! 🎉</h2>
+  <p>
+    You just made the best decision of your life. 💕<br/>
+    Happy Valentine's Day, my love. 🌹🌸<br/>
+    I promise to make every day feel as magical as today.
+  </p>
+</div>
+
+<script>
+  // ══ FALLING PETALS ══
+  const canvas = document.getElementById('petalCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const EMOJIS = ['🌸','🌺','🌹','🌷','💮','🏵️','💕','🌼'];
+
+  class Petal {
+    constructor() { this.reset(true); }
+    reset(initial = false) {
+      this.x     = Math.random() * canvas.width;
+      this.y     = initial ? Math.random() * -canvas.height : -50;
+      this.size  = 16 + Math.random() * 22;
+      this.speed = 1.2 + Math.random() * 2.2;
+      this.drift = (Math.random() - .5) * 1.2;
+      this.rot   = Math.random() * 360;
+      this.rotV  = (Math.random() - .5) * 2.5;
+      this.sway  = Math.random() * Math.PI * 2;
+      this.swayS = .012 + Math.random() * .018;
+      this.emoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
+      this.opacity = .55 + Math.random() * .45;
+    }
+    update() {
+      this.sway += this.swayS;
+      this.x    += this.drift + Math.sin(this.sway) * 1.1;
+      this.y    += this.speed;
+      this.rot  += this.rotV;
+      if (this.y > canvas.height + 60) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.opacity;
+      ctx.font  = `${this.size}px serif`;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rot * Math.PI / 180);
+      ctx.fillText(this.emoji, -this.size/2, this.size/2);
+      ctx.restore();
+    }
+  }
+
+  const petals = Array.from({ length: 55 }, () => new Petal());
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    petals.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ══ NO BUTTON — runs away ══
+  const noBtn = document.getElementById('noBtn');
+  const yesBtn = document.querySelector('.btn-yes');
+  const card   = document.querySelector('.card-wrap');
+  let noClicks = 0;
+  let noDirX = 1;
+  let noDirY = 1;
+  let noInitialized = false;
+  const funnyLabels = [
+    'No...', 'Are you sure?', 'Really??', 'Think again 🥺',
+    'Last chance...', 'Pleeeease?', 'Wrong button 😅', 'Still no?',
+    'Come on!! 💕', 'You know you want to say yes 😍',
+  ];
+
+  noBtn.addEventListener('mouseenter', flee);
+  noBtn.addEventListener('touchstart', function (e) {
+    // Sa phone: pigilan ang default click pagkatapos ng touch
+    // para hindi tamaan ang Yes kapag umalis ang No button.
+    e.preventDefault();
+    flee();
+  }, { passive: false });
+  noBtn.addEventListener('click', flee);
+
+  function flee() {
+    // Magpapalit ng text at lilipat ng direction (parang tumatalbog) pero laging kita sa screen.
+    noClicks = Math.min(noClicks + 1, funnyLabels.length - 1);
+    noBtn.textContent = funnyLabels[noClicks];
+
+    // Palakihin paunti-unti ang YES button habang tumatakbo si No.
+    // Pag umabot ng mga 6–7 beses, sakupin niya halos buong white container.
+    if (yesBtn) {
+      const growSteps = Math.min(noClicks, 8);
+
+      if (growSteps >= 6) {
+        yesBtn.classList.add('yes-card-full');
+        yesBtn.style.transform = '';
+      } else {
+        const baseScale = 1;
+        const extra = 0.18 * growSteps; // mas mabilis lumaki
+        const scale = baseScale + extra;
+        yesBtn.style.transform = `scale(${scale})`;
+      }
+    }
+
+    const wrap = noBtn.parentElement;
+    const margin = 10; // layo sa gilid sa loob ng white card
+    const step = 120;  // layo ng talon kada beses
+
+    if (!card) return; // safety
+
+    // I-lock muna sa kasalukuyang pwesto sa loob ng card sa unang beses.
+    if (!noInitialized) {
+      const cardRect = card.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+
+      const startLeft = wrapRect.left - cardRect.left;
+      const startTop  = wrapRect.top  - cardRect.top;
+
+      wrap.style.position = 'absolute';
+      wrap.style.zIndex   = '10';
+      wrap.style.left     = startLeft + 'px';
+      wrap.style.top      = startTop  + 'px';
+      noInitialized = true;
+    }
+
+    const maxX = Math.max(margin, card.clientWidth  - wrap.offsetWidth  - margin);
+    const maxY = Math.max(margin, card.clientHeight - wrap.offsetHeight - margin);
+
+    let currentX = parseFloat(wrap.style.left) || margin;
+    let currentY = parseFloat(wrap.style.top)  || margin;
+
+    let nextX = currentX + step * noDirX;
+    let nextY = currentY + step * noDirY;
+
+    // Pag tatama sa gilid, babalik ang direction.
+    if (nextX < margin || nextX > maxX) {
+      noDirX *= -1;
+      nextX = currentX + step * noDirX;
+    }
+    if (nextY < margin || nextY > maxY) {
+      noDirY *= -1;
+      nextY = currentY + step * noDirY;
+    }
+
+    // Final clamp para siguradong kita pa rin.
+    nextX = Math.min(Math.max(nextX, margin), maxX);
+    nextY = Math.min(Math.max(nextY, margin), maxY);
+
+    wrap.style.left = nextX + 'px';
+    wrap.style.top  = nextY + 'px';
+    wrap.style.transition = 'left .25s cubic-bezier(.34,1.56,.64,1), top .25s cubic-bezier(.34,1.56,.64,1)';
+  }
+
+  // ══ YES ══
+  function sayYes() {
+    spawnConfetti();
+    setTimeout(() => {
+      document.getElementById('yesScreen').style.display = 'flex';
+      spawnConfetti();
+    }, 200);
+  }
+
+  function spawnConfetti() {
+    const colors = ['#e91e8c','#f06292','#fce4ec','#ff4081','#ff80ab','#ffffff','#f8bbd0'];
+    for (let i = 0; i < 80; i++) {
+      const el = document.createElement('div');
+      el.className = 'confetti-piece';
+      el.style.cssText = `
+        left: ${Math.random()*100}vw;
+        top: -20px;
+        background: ${colors[Math.floor(Math.random()*colors.length)]};
+        width: ${6+Math.random()*10}px;
+        height: ${6+Math.random()*10}px;
+        border-radius: ${Math.random()>.5?'50%':'3px'};
+        animation-delay: ${Math.random()*1.5}s;
+        animation-duration: ${2+Math.random()*2}s;
+      `;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+  }
+</script>
+</body>
+</html>
